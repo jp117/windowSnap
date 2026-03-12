@@ -1,0 +1,10 @@
+*.exe
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
+.idea/
+.vscode/
+dist/
+build/
+
