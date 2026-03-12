@@ -319,28 +319,32 @@ GetWindowWorkArea(hwnd) {
     centerX := winX + Floor(winW / 2)
     centerY := winY + Floor(winH / 2)
 
-    monitorCount := MonitorGetCount()
-    loop monitorCount {
-        MonitorGetWorkArea(A_Index, &left, &top, &right, &bottom)
-        if centerX >= left && centerX < right && centerY >= top && centerY < bottom {
-            return {left: left, top: top, right: right, bottom: bottom}
-        }
-    }
-
-    MonitorGetWorkArea(1, &fallbackLeft, &fallbackTop, &fallbackRight, &fallbackBottom)
-    return {left: fallbackLeft, top: fallbackTop, right: fallbackRight, bottom: fallbackBottom}
+    return GetPointWorkArea(centerX, centerY, true)
 }
 
-GetPointWorkArea(x, y) {
+GetPointWorkArea(x, y, useWorkArea := true) {
     monitorCount := MonitorGetCount()
     loop monitorCount {
-        MonitorGetWorkArea(A_Index, &left, &top, &right, &bottom)
+        if useWorkArea {
+            MonitorGetWorkArea(A_Index, &left, &top, &right, &bottom)
+        }
+        else {
+            MonitorGet(A_Index, &left, &top, &right, &bottom)
+        }
+
         if x >= left && x < right && y >= top && y < bottom {
             return {left: left, top: top, right: right, bottom: bottom}
         }
     }
 
-    return false
+    if useWorkArea {
+        MonitorGetWorkArea(1, &fallbackLeft, &fallbackTop, &fallbackRight, &fallbackBottom)
+    }
+    else {
+        MonitorGet(1, &fallbackLeft, &fallbackTop, &fallbackRight, &fallbackBottom)
+    }
+
+    return {left: fallbackLeft, top: fallbackTop, right: fallbackRight, bottom: fallbackBottom}
 }
 
 GetVisibleFrameInsets(hwnd) {
